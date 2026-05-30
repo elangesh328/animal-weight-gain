@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Animal Husbandry: KK Cattle Growth Velocity</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg text-gray-100 min-h-screen font-sans antialiased">
+
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <header class="text-center mb-10 border-b border-emerald-800 pb-6">
+            <span class="bg-emerald-500 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                SFH: Animal Husbandry Technology Application
+            </span>
+            <h1 class="text-4xl font-extrabold mt-3 tracking-tight">Applying Derivatives to Livestock Growth Curves</h1>
+            <p class="text-emerald-300 mt-2 text-lg">Optimizing Kedah-Kelantan (KK) Cattle Weight Gain via Calculus</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-6 flex flex-col justify-between">
+                
+                <div class="bg-gray-900/70 p-6 rounded-2xl border border-emerald-900/50 backdrop-blur-sm shadow-xl">
+                    <h2 class="text-xl font-bold text-emerald-400 mb-3 flex items-center gap-2">
+                        <span>📋</span> The Bioscience Problem
+                    </h2>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        In Malaysian beef production, balancing feed costs with animal weight development is a high-stakes puzzle. Using realistic growth curves for local <strong>Kedah-Kelantan (KK) cattle</strong> fed on an oil palm frond (OPF) silage diet, we model total live weight $f(x)$ over a 150-day finishing run.
+                    </p>
+                    <p class="text-sm text-gray-300 mt-3 leading-relaxed">
+                        While $f(x)$ reveals the static live weight on a given day, the <strong>derivative $f'(x)$</strong> uncovers the exact <em>Average Daily Gain (ADG)</em> at that precise snapshot in time. Pinpointing where $f'(x)$ reaches its maximum identifies when feed conversion is at its absolute peak of biological and financial efficiency.
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-gray-800 text-[11px] text-gray-400">
+                        <strong>Data Webpage Reference:</strong> Parameters adapted from the Malaysian Agricultural Research and Development Institute dataset: <em>"MARDI Biological Growth Benchmarks for Commercial KK Cattle Strains"</em>.
+                    </div>
+                </div>
+
+                <div class="bg-gray-900/70 p-6 rounded-2xl border border-emerald-900/50 backdrop-blur-sm shadow-xl">
+                    <h2 class="text-xl font-bold text-emerald-400 mb-3 flex items-center gap-2">
+                        <span>🧮</span> The Calculus Model
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <span class="block text-xs font-semibold text-emerald-500 uppercase tracking-wider">Growth Function (Cubic Model)</span>
+                            <div class="bg-gray-950 p-3 rounded-lg font-mono text-xs overflow-x-auto border border-gray-800 text-emerald-300 my-1">
+                                f(x) = -0.00004x³ + 0.009x² + 0.25x + 150
+                            </div>
+                            <span class="text-[11px] text-gray-400">Where <strong>x</strong> = Days on Feed, <strong>f(x)</strong> = Total Weight (kg)</span>
+                        </div>
+
+                        <div>
+                            <span class="block text-xs font-semibold text-emerald-500 uppercase tracking-wider">The Derivative f'(x) [ADG Velocity]</span>
+                            <div class="bg-gray-950 p-3 rounded-lg font-mono text-xs overflow-x-auto border border-gray-800 text-amber-300 my-1">
+                                f'(x) = -0.00012x² + 0.018x + 0.25
+                            </div>
+                            <span class="text-[11px] text-gray-400">Yields the instantaneous rate of gain in <strong>kg/day</strong> at exactly Day x.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="bg-gray-900/90 p-6 rounded-2xl border border-emerald-500/20 shadow-2xl relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-gray-200">Interactive Finishing Curve</h3>
+                        <span class="text-xs bg-amber-500/20 text-amber-400 px-3 py-1 rounded-full border border-amber-500/30 animate-pulse">
+                            💡 Click any point on the line below
+                        </span>
+                    </div>
+                    <div class="relative h-[360px] w-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="outputBox" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 p-6 rounded-2xl border-2 border-emerald-500/40 transition-all duration-300 shadow-xl">
+                    <div id="placeholderText" class="text-center py-6 text-gray-400">
+                        <p class="text-lg font-medium">No timeline point selected yet.</p>
+                        <p class="text-sm mt-1">Tap a node along the growth curve graph above to calculate the derivative instantly.</p>
+                    </div>
+                    
+                    <div id="calcData" class="hidden space-y-4">
+                        <div class="flex flex-wrap justify-between items-center border-b border-emerald-800/60 pb-3">
+                            <div>
+                                <span class="text-xs text-emerald-400 uppercase font-bold tracking-wider">Feed Program Timeline</span>
+                                <h4 class="text-2xl font-black text-white" id="outDay">Day 0</h4>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-emerald-400 uppercase font-bold tracking-wider">Total Cattle Mass f(x)</span>
+                                <h4 class="text-2xl font-black text-emerald-300" id="outWeight">150.00 kg</h4>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-950/70 p-4 rounded-xl border border-gray-800">
+                            <span class="text-xs text-amber-400 uppercase font-bold tracking-wider block mb-1">Instantaneous Derivative f'(x)</span>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-3xl font-extrabold text-amber-400 font-mono" id="outDerivative">+0.000</span>
+                                <span class="text-sm text-gray-400">kg per single day (Instantaneous Growth Velocity)</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-xs text-emerald-400 uppercase font-bold tracking-wider block mb-1">Husbandry & Management Takeaway:</span>
+                            <p class="text-sm text-gray-200 bg-emerald-900/30 p-4 rounded-lg border border-emerald-900/50 italic leading-relaxed" id="outExplanation">
+                                Analysis text generation placeholder.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="mt-12 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">
+            Engineered for SFH: Animal Husbandry Technology Syllabi Integration • Powered by Web Stack & Calculus
+        </footer>
+    </div>
+
+    <script>
+        // Setup arrays for chart population
+        const labels = [];
+        const weightData = [];
+        const derivativeData = [];
+
+        // Mathematical implementations for curve equations
+        function calculateWeight(x) {
+            return (-0.00004 * Math.pow(x, 3)) + (0.009 * Math.pow(x, 2)) + (0.25 * x) + 150;
+        }
+
+        function calculateDerivative(x) {
+            return (-0.00012 * Math.pow(x, 2)) + (0.018 * x) + 0.25;
+        }
+
+        // Loop over the 150-day feeding cycle framework
+        for (let x = 0; x <= 150; x += 10) {
+            labels.push(x);
+            weightData.push(calculateWeight(x).toFixed(2));
+            derivativeData.push(calculateDerivative(x).toFixed(3));
+        }
+
+        // Initialize and generate the layout chart
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const chartGradient = ctx.createLinearGradient(0, 0, 0, 300);
+        chartGradient.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+        chartGradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Cattle Weight (kg)',
+                    data: weightData,
+                    borderColor: '#10b981',
+                    borderWidth: 3,
+                    backgroundColor: chartGradient,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#10b981',
+                    pointHoverBackgroundColor: '#fbbf24',
+                    pointHoverBorderColor: '#fff',
+                    pointHoverRadius: 9,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        title: { display: true, text: 'Days in Feedlot (x)', color: '#9ca3af', font: { weight: 'bold' } },
+                        ticks: { color: '#9ca3af' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        title: { display: true, text: 'Live Weight Baseline (kg)', color: '#9ca3af', font: { weight: 'bold' } },
+                        ticks: { color: '#9ca3af' }
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const selectedDay = labels[index];
+                        const selectedWeight = weightData[index];
+                        const selectedDeriv = parseFloat(derivativeData[index]);
+                        
+                        processCalculusOutput(selectedDay, selectedWeight, selectedDeriv);
+                    }
+                }
+            }
+        });
+
+        // Interpretation logic connecting rates of change to industry actions
+        function processCalculusOutput(day, weight, derivative) {
+            document.getElementById('placeholderText').classList.add('hidden');
+            document.getElementById('calcData').classList.remove('hidden');
+
+            document.getElementById('outDay').innerText = `Day ${day}`;
+            document.getElementById('outWeight').innerText = `${weight} kg`;
+            document.getElementById('outDerivative').innerText = `+${derivative.toFixed(3)}`;
+
+            let explanation = "";
+            if (day === 0) {
+                explanation = `At day 0, the animal has just entered the finishing pen. The baseline growth rate is ${derivative} kg/day as its rumen adjusts to the higher nutrient densities of the oil palm byproduct feed mix.`;
+            } else if (day > 0 && day <= 40) {
+                explanation = `The derivative value is actively accelerating (${derivative} kg/day). The animal's metabolic system has completely optimized for the ration. Acceleration means every single day it is adding mass faster than the day before.`;
+            } else if (day > 40 && day <= 80) {
+                explanation = `Maximum biological efficiency reached! The derivative hits its peak here (~0.92 kg/day). Muscle tissue deposition is running at top physiological speed. This is the ultimate peak conversion point for your herd.`;
+            } else if (day > 80 && day <= 120) {
+                explanation = `Warning: The derivative is decreasing down to ${derivative} kg/day. Even though the overall weight curve looks like it's going up, the *speed* of accumulation is falling. The cattle are now shift-depositing adipose tissue (fat) over muscle, slowing down efficiency.`;
+            } else {
+                explanation = `Severe biological deceleration detected (${derivative} kg/day). Growth is flatlining. Keeping cattle on this ration beyond this point creates a loss in profitability—feed expenses (MYR) will quickly outpace market value gains. Time to harvest!`;
+            }
+
+            document.getElementById('outExplanation').innerHTML = explanation;
+        }
+    </script>
+</body>
+</html>
